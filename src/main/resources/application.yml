@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: rate-limited-api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+gateway:
+  rate-limit:
+    max-requests: 100
+    window-seconds: 60
+
+jwt:
+  secret: ${JWT_SECRET:change-me-in-production-use-at-least-256-bits-secret-key-here}
+  expiration-ms: 3600000
+
+logging:
+  level:
+    com.assessment.gateway: INFO

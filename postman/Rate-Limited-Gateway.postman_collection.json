@@ -1,0 +1,254 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-rate-limit-gateway",
+    "name": "Rate-Limited Gateway",
+    "description": "Rate-limited Spring Boot gateway tests.\n\nIMPORTANT for rate limit test:\n1. Run POST /auth/token first (saves {{token}})\n2. Collection Runner: select ONLY 'GET Test Rate Limiting'\n3. 105 iterations, delay 0, run SEQUENTIALLY (not parallel)\n4. Runner does NOT stop at 429 — it runs all 105. Check iterations 101+ for status 429.\n5. If you already hammered 'alice' in terminal, use a fresh userId or wait 60 seconds.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "requestCount",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Auth (run this first)",
+      "item": [
+        {
+          "name": "POST Get JWT Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token', json.token);",
+                  "pm.collectionVariables.set('requestCount', '0');",
+                  "console.log('Token saved for user:', json.userId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"alice\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/token"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Get JWT Token (fresh user for rate test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token', json.token);",
+                  "pm.collectionVariables.set('requestCount', '0');",
+                  "console.log('Fresh token for:', json.userId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"postman-rate-test\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/token"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 - Protected APIs",
+      "item": [
+        {
+          "name": "GET /api/hello",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const remaining = pm.response.headers.get('X-RateLimit-Remaining');",
+                  "console.log('Remaining:', remaining);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hello"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/status"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 - Rate limit test",
+      "item": [
+        {
+          "name": "GET Test Rate Limiting",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const token = pm.collectionVariables.get('token');",
+                  "if (!token) {",
+                  "    throw new Error('No token! Run POST Get JWT Token first.');",
+                  "}",
+                  "let count = parseInt(pm.collectionVariables.get('requestCount') || '0', 10) + 1;",
+                  "pm.collectionVariables.set('requestCount', String(count));",
+                  "console.log('Request #' + count);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const count = parseInt(pm.collectionVariables.get('requestCount') || '0', 10);",
+                  "const remaining = pm.response.headers.get('X-RateLimit-Remaining');",
+                  "const code = pm.response.code;",
+                  "",
+                  "console.log('#' + count + ' -> ' + code + ' | Remaining: ' + remaining);",
+                  "",
+                  "if (count <= 100) {",
+                  "    pm.test('Under limit: expect 200 (request ' + count + ')', function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "} else {",
+                  "    pm.test('Over limit: expect 429 (request ' + count + ')', function () {",
+                  "        pm.response.to.have.status(429);",
+                  "    });",
+                  "    pm.test('Has Retry-After header', function () {",
+                  "        pm.expect(pm.response.headers.get('Retry-After')).to.exist;",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hello"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 - Error cases",
+      "item": [
+        {
+          "name": "GET /api/hello - No Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 401 or 403', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/hello"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
