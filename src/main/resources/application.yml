@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: rate-limited-api-gateway
+    name: superfans-api-gateway-rate-limiter
   data:
     redis:
       host: ${REDIS_HOST:localhost}

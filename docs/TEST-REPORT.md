@@ -1,6 +1,6 @@
 # Test Report
 
-**Project:** rate-limited-api-gateway  
+**Project:** superfans-api-gateway-rate-limiter  
 **Command:** `mvn test`  
 **JDK:** 17
 

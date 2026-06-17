@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.assessment</groupId>
-    <artifactId>rate-limited-api-gateway</artifactId>
+    <groupId>com.superfans</groupId>
+    <artifactId>superfans-api-gateway-rate-limiter</artifactId>
     <version>1.0.0</version>
-    <name>rate-limited-api-gateway</name>
-    <description>Rate-limited API gateway middleware with Redis and JWT auth</description>
+    <name>superfans-api-gateway-rate-limiter</name>
+    <description>Superfans API Gateway Rate Limiter - JWT auth and Redis-backed rate limiting</description>
 
     <properties>
         <java.version>17</java.version>

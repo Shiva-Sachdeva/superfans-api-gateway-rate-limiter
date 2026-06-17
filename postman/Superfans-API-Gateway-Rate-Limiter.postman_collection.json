@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a1b2c3d4-rate-limit-gateway",
-    "name": "Rate-Limited Gateway",
-    "description": "Rate-limited Spring Boot gateway tests.\n\nIMPORTANT for rate limit test:\n1. Run POST /auth/token first (saves {{token}})\n2. Collection Runner: select ONLY 'GET Test Rate Limiting'\n3. 105 iterations, delay 0, run SEQUENTIALLY (not parallel)\n4. Runner does NOT stop at 429 — it runs all 105. Check iterations 101+ for status 429.\n5. If you already hammered 'alice' in terminal, use a fresh userId or wait 60 seconds.",
+    "name": "Superfans API Gateway Rate Limiter",
+    "description": "Superfans API Gateway Rate Limiter — JWT + Redis rate limiting (100 req/min per user).\n\nIMPORTANT for rate limit test:\n1. Run POST /auth/token first (saves {{token}})\n2. Collection Runner: select ONLY 'GET Test Rate Limiting'\n3. 105 iterations, delay 0, run SEQUENTIALLY (not parallel)\n4. Runner does NOT stop at 429 — it runs all 105. Check iterations 101+ for status 429.\n5. If you already hammered 'alice' in terminal, use a fresh userId or wait 60 seconds.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

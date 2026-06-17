@@ -1,6 +1,6 @@
-# Rate-Limited API Gateway
+# Superfans API Gateway Rate Limiter
 
-Spring Boot service that acts as a gateway middleware layer: JWT auth first, then Redis-backed rate limiting at **100 requests per minute per user**. Over-limit calls get **HTTP 429** with a `Retry-After` header.
+Spring Boot gateway middleware for the L2 Java assessment — JWT auth first, then Redis-backed rate limiting at **100 requests per minute per user**. Over-limit calls get **HTTP 429** with a `Retry-After` header.
 
 ## What you need
 
@@ -131,6 +131,6 @@ src/main/java/com/assessment/gateway/
 docs/
   DESIGN.md        Longer write-up for submission
 postman/
-  Rate-Limited-Gateway.postman_collection.json
+  Superfans-API-Gateway-Rate-Limiter.postman_collection.json
   API Screenshots/
 ```

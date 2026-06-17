@@ -1,4 +1,4 @@
-# Design notes — Rate-Limited API Gateway
+# Design notes — Superfans API Gateway Rate Limiter
 
 ## Problem
 
